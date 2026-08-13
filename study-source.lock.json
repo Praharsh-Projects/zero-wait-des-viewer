@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/Praharsh-Projects/zero-wait-synthetic-des.git",
+  "branch": "main",
+  "commit": "47c42c9eba6296c08ef79900e273394a26aaefd6",
+  "immutable_tag": "v2.0.0-synthetic-2026-08-13",
+  "study_id": "ZERO_WAIT_DES_V2_SYNTHETIC_2026_08_13",
+  "artifact_label": "SYNTHETIC_OFFLINE_NOT_CHESSCON",
+  "archive_sha256": "387e8fb16b40e60ee1b4e3cafe003ee85048913b7f3bf74e717ef0505bd15d47",
+  "source_manifest_sha256": "4d1e940228a3ca40856b4933a2713d24713ca9008ecac0da78ca5aa5c7ff92ff",
+  "frontend_bundle_sha256": "1d1eafcedb3f793d8967ab3046551fdcc966921af42706e4937cd388e786aa52"
+}

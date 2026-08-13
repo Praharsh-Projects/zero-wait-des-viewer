@@ -1,0 +1,20 @@
+route,element,source_bundle_path,fields_or_derivation,unit,formatter,interval_or_direction,verification
+overview,condition dwell metrics,summary.json,conditions.<condition>.metrics.inter_cycle_dwell_s_per_move,s/move,secondsPerMove,R0 minus R1; stored paired bootstrap interval,manifest hash and schema
+overview,condition effective-rate metrics,summary.json,conditions.<condition>.metrics.effective_moves_per_hour,moves/h,movesPerHour,R1 minus R0; stored paired bootstrap interval,manifest hash and schema
+overview,completed runs,summary.json,study.completed_runs,count,count,not applicable,manifest hash and schema
+overview,moves per replication,summary.json,study.moves_per_replication,count,count,not applicable,manifest hash and schema
+overview,pair count,summary.json,metric.pairs,count,count,not applicable,manifest hash and schema
+replication,playhead and horizon,traces/<condition>_seed<seed>.json,playhead_s and horizon_s,s,clock,selected trace only,trace schema and hash
+replication,recorded final dwell,traces/<condition>_seed<seed>.json,policies.<policy>.run.inter_cycle_dwell_s_per_move,s/move,secondsPerMove,stored run metric,trace schema and hash
+replication,current dwell and transitions,traces/<condition>_seed<seed>.json,cumulative recorded service intervals,s and count,seconds and count,pure display derivation,scene-state tests
+replication,fallback count,traces/<condition>_seed<seed>.json,policies.R1_ZERO_WAIT.moves.flags,count,count,flagged fallback moves,trace schema and hash
+replication,dwell bars,traces/<condition>_seed<seed>.json,policies.<policy>.moves.dwell,s,bar height and seconds,recorded move dwell,trace schema and hash
+compare,paired dwell strips,traces/<condition>_seed<seed>.json,R0 and R1 move rows at equal service order,s,bar height and seconds,shared trace seed,paired invariants
+mechanism,presentation and final handoff,summary.json,mechanism.nominal.r0.presentation_s and final_handoff_s,s,seconds,recorded mean components,manifest hash and schema
+mechanism,staged and fallback dwell,summary.json,mechanism.nominal.r1_staged.dwell_s and r1_fallback.dwell_s,s,seconds,recorded mean components,manifest hash and schema
+mechanism,nominal holding metric,summary.json,conditions.nominal.metrics.staged_vehicle_holding_s,s,seconds,R0 minus R1; descriptive cost,manifest hash and schema
+analytics,per-run dwell dots,runs.json,inter_cycle_dwell_s_per_move,s/move,secondsPerMove,each completed policy-condition-seed record,runs schema and hash
+analytics,event and holding table,runs.json,seed policy fallbacks stage_misses blocked_task_recoveries staged_vehicle_holding_s,count and s,count and seconds,raw exported run diagnostics,runs schema and hash
+analytics,condition metric cards,summary.json,conditions.<condition>.metrics.effective_moves_per_hour and staged_vehicle_holding_s,moves/h and s,movesPerHour and seconds,stored paired metrics and intervals,manifest hash and schema
+method,resources and controller interval,summary.json,study.resources and study.controller.evaluation_interval_s,count and s,count and seconds,registered model configuration,manifest hash and schema
+method,replication and dwell denominator,summary.json,study.replications_per_condition study.moves_per_replication study.dwell_denominator,count,count,registered model configuration,manifest hash and schema

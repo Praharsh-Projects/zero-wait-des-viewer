@@ -1,0 +1,86 @@
+name: Viewer quality and Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-provenance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Praharsh-Projects/zero-wait-synthetic-des
+          ref: v2.0.0-synthetic-2026-08-13
+          path: study-source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce and verify source study
+        working-directory: study-source
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+          python run_study.py
+          python verify_package.py --scan-root "$GITHUB_WORKSPACE"
+          python export_frontend_bundle.py --out "$GITHUB_WORKSPACE/regenerated-data"
+      - name: Check locked provenance and committed viewer data
+        run: |
+          test "$(jq -r .immutable_tag study-source.lock.json)" = "v2.0.0-synthetic-2026-08-13"
+          test "$(git -C study-source rev-parse HEAD)" = "$(jq -r .commit study-source.lock.json)"
+          test "$(jq -r .artifact_label study-source.lock.json)" = "SYNTHETIC_OFFLINE_NOT_CHESSCON"
+          cmp study-source/claim_patterns.json config/claim_patterns.json
+          diff -r --brief regenerated-data public/data
+          ZERO_WAIT_DES_ROOT="$GITHUB_WORKSPACE/study-source" npm run trace:verify
+  viewer-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run quality
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [source-provenance, viewer-quality, browser]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
